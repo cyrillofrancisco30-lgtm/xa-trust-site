@@ -1,0 +1,20 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>XA TRUST Verificar</title><style>body{background:#0b1220;color:#e5edf7;font-family:sans-serif;padding:24px}h1{color:#f5c542}input,button{width:100%;padding:16px;margin:12px 0;font-size:17px;border-radius:12px}button{background:#f5c542;border:0;font-weight:bold}code{word-break:break-all;color:#9fd3ff}</style></head><body>
+<h1>Verificar documento</h1>
+<p>Escolha o arquivo. O cálculo é feito neste aparelho, nada é enviado.</p>
+<input type="file" id="f">
+<input id="esperado" placeholder="Hash esperado (opcional)">
+<button onclick="verificar()">Calcular SHA-256</button>
+<p id="r"></p>
+<script>
+async function verificar(){
+ const arq=document.getElementById('f').files[0];
+ if(!arq){document.getElementById('r').textContent='Escolha um arquivo primeiro.';return}
+ const buf=await arq.arrayBuffer();
+ const dig=await crypto.subtle.digest('SHA-256',buf);
+ const hex=[...new Uint8Array(dig)].map(b=>b.toString(16).padStart(2,'0')).join('');
+ const esp=document.getElementById('esperado').value.trim().toLowerCase();
+ let msg='Arquivo: '+arq.name+'<br><br>SHA-256:<br><code>'+hex+'</code>';
+ if(esp) msg+='<br><br>'+(esp===hex?'✅ HASH CONFERE':'❌ HASH NÃO CONFERE');
+ document.getElementById('r').innerHTML=msg;
+}
+</script></body></html>
