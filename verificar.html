@@ -13,8 +13,18 @@ async function verificar(){
  const dig=await crypto.subtle.digest('SHA-256',buf);
  const hex=[...new Uint8Array(dig)].map(b=>b.toString(16).padStart(2,'0')).join('');
  const esp=document.getElementById('esperado').value.trim().toLowerCase();
- let msg='Arquivo: '+arq.name+'<br><br>SHA-256:<br><code>'+hex+'</code>';
+ window._hash=hex;window._nome=arq.name;let msg='Arquivo: '+arq.name+'<br><br>SHA-256:<br><code>'+hex+'</code>';
  if(esp) msg+='<br><br>'+(esp===hex?'✅ HASH CONFERE':'❌ HASH NÃO CONFERE');
  document.getElementById('r').innerHTML=msg;
+}
+</script><button onclick="navigator.clipboard.writeText(window._hash||'').then(()=>alert('Hash copiado'))">Copiar hash</button>
+<button onclick="baixar()">Baixar certidão</button>
+<script>
+function baixar(){
+ if(!window._hash){alert('Calcule o hash primeiro');return}
+ const t='XA TRUST - CERTIDAO DE VERIFICACAO\nArquivo: '+window._nome+'\nSHA-256: '+window._hash+'\nData: '+new Date().toLocaleString('pt-BR')+'\nCalculo local, nenhum arquivo foi enviado.\n';
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([t],{type:'text/plain'}));
+ a.download='certidao-xa-trust.txt';a.click();
 }
 </script></body></html>
