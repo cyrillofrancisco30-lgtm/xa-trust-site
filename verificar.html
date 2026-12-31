@@ -59,7 +59,7 @@ function lerOTS(buf){
     let tag=[...b.slice(p,p+8)].map(x=>x.toString(16).padStart(2,'0')).join('');p+=8;
     let pay=vb();
     if(tag==='0588960d73d71901'){let q=0,v=0,s=0;while(1){let x=pay[q++];v|=(x&127)<<s;if(!(x&128))break;s+=7}res.push('✅ CONFIRMADO NO BITCOIN - bloco '+v)}
-    else if(tag==='83dfe30d2ef90c8e')res.push('⏳ PENDENTE - aguardando ancoragem no Bitcoin ('+new TextDecoder().decode(pay)+')');
+    else if(tag==='83dfe30d2ef90c8e')res.push('⏳ PENDENTE - aguardando ancoragem no Bitcoin ('+new TextDecoder().decode(pay.slice(1))+')');
     else res.push('ℹ️ Atestado: '+tag);
     return;
    }
@@ -67,7 +67,7 @@ function lerOTS(buf){
    return arvore();
   }
  }
- arvore();return res;
+ arvore();return res.some(x=>x.includes('CONFIRMADO'))?res.filter(x=>!x.includes('PENDENTE')):res;
 }
 document.addEventListener('change',async e=>{
  let f=e.target.files&&e.target.files[0];
