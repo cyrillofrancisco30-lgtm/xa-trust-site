@@ -71,7 +71,7 @@ function lerOTS(buf){
 }
 document.addEventListener('change',async e=>{
  let f=e.target.files&&e.target.files[0];
- if(!f||!f.name.toLowerCase().endsWith('.ots'))return;
+ if(!f)return;
  try{let r=lerOTS(await f.arrayBuffer());d.innerHTML='⛓️ Ancoragem Bitcoin:<br>'+(r.join('<br>')||'sem atestado encontrado')}
  catch(x){d.textContent='❌ Não consegui ler este .ots: '+x}
 },true);
