@@ -17,7 +17,7 @@ button,input{font-size:18px;padding:12px;margin:6px 0;width:100%}
 <button id="copiar">Copiar hash</button>
 <button id="baixar">Baixar certidão</button>
 <button id="compartilhar">Compartilhar certidão</button>
-<script>
+<p><small>Versão de teste v6</small></p><script>
 let doc=null,ots=null;
 const $=id=>document.getElementById(id);
 const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
@@ -42,7 +42,7 @@ function texto(){
  let t='XA TRUST - CERTIDÃO DE VERIFICAÇÃO\n';
  if(doc)t+='Arquivo: '+doc.nome+'\nSHA-256: '+doc.hash+'\n';
  let e=$('esperado').value.trim().toLowerCase();
- if(doc&&e)t+=(e===doc.hash?'✅ HASH ESPERADO CONFERE\n':'❌ HASH ESPERADO NÃO CONFERE\n');
+ if(doc&&e)t+=(e===doc.hash?'✅ HASH ESPERADO CONFERE\n':'⚠️ HASH ESPERADO NÃO CONFERE: esse hash parece ser de outro documento\n');
  if(ots)t+='⛓️ Ancoragem Bitcoin:\nHash dentro do .ots: '+ots.hash+'\n'+ots.res.join('\n')+'\n';
  if(doc&&ots)t+=(doc.hash===ots.hash?'✅ PROVA CONFERE: documento e .ots são o mesmo hash\n':'❌ NÃO CONFERE: hash do documento difere do .ots\n');
  t+='Data: '+new Date().toLocaleString('pt-BR');
