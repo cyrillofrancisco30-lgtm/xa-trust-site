@@ -17,7 +17,7 @@ button,input{font-size:18px;padding:12px;margin:6px 0;width:100%}
 <button id="copiar">Copiar hash</button>
 <button id="baixar">Baixar certidão</button>
 <button id="compartilhar">Compartilhar certidão</button>
-<p><small>Versão v8</small></p><script>
+<p><small>Versão v8.1</small></p><script>
 let doc=null,ots=null;
 const $=id=>document.getElementById(id);
 const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
@@ -93,7 +93,9 @@ $('f').addEventListener('change',async e=>{
 $('esperado').addEventListener('input',()=>mostrar());
 $('copiar').onclick=()=>doc&&navigator.clipboard.writeText(doc.hash);
 function completa(){if(doc&&ots)return true;alert(!doc?'Falta entregar o documento.':'Falta entregar a prova .ots.');return false}
-$('baixar').onclick=()=>{if(!completa())return;let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([texto()],{type:'text/plain'}));a.download='certidao-xa-trust.txt';a.click()};
+$('baixar').onclick=async()=>{if(!completa())return;let arq=new File([texto()],'certidao-xa-trust.txt',{type:'text/plain'});
+ if(/WhatsApp/i.test(navigator.userAgent)&&navigator.canShare&&navigator.canShare({files:[arq]})){try{await navigator.share({files:[arq],title:'Certidão XA TRUST'});return}catch(e){if(e.name==='AbortError')return}}
+ let a=document.createElement('a');a.href=URL.createObjectURL(arq);a.download=arq.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
 $('compartilhar').onclick=()=>{if(!completa())return;navigator.share?navigator.share({text:texto()}):navigator.clipboard.writeText(texto())};
 if(location.hash.length>10)$('esperado').value=location.hash.slice(1);
 </script></body></html>
