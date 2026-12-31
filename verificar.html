@@ -17,26 +17,52 @@ button,input{font-size:18px;padding:12px;margin:6px 0;width:100%}
 <button id="copiar">Copiar hash</button>
 <button id="baixar">Baixar certidão</button>
 <button id="compartilhar">Compartilhar certidão</button>
-<p><small>Versão v7</small></p><script>
+<p><small>Versão v8</small></p><script>
 let doc=null,ots=null;
 const $=id=>document.getElementById(id);
 const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
-function lerOTS(buf){
+
+async function lerOTS(buf){
  let b=new Uint8Array(buf),p=0;
  const magic=[0,79,112,101,110,84,105,109,101,115,116,97,109,112,115,0,0,80,114,111,111,102,0,191,137,226,232,132,232,146,148];
  for(let i=0;i<magic.length;i++)if(b[p++]!==magic[i])return null;
  const vu=()=>{let v=0,s=0;while(1){let x=b[p++];v|=(x&127)<<s;if(!(x&128))break;s+=7}return v};
  const vb=()=>{let n=vu(),r=b.slice(p,p+n);p+=n;return r};
  vu();let op=b[p++];let tam={2:20,3:20,8:32,103:32}[op]||32;
- let hash=hex(b.slice(p,p+tam));p+=tam;let res=[];
- (function arvore(){while(p<b.length){let t=b[p++];
-  if(t===255){arvore();continue}
-  if(t===0){let tag=hex(b.slice(p,p+8));p+=8;let pay=vb();
-   if(tag==='0588960d73d71901'){let q=0,v=0,s=0;while(1){let x=pay[q++];v|=(x&127)<<s;if(!(x&128))break;s+=7}res.push('📄 PROVA DECLARA ANCORAGEM NO BITCOIN - bloco '+v+' (trilha Merkle não reverificada nesta página)')}
-   else if(tag==='83dfe30d2ef90c8e')res.push('⏳ PENDENTE - aguardando ancoragem no Bitcoin');
-   return}
-  if(t===240||t===241)vb();return arvore()}})();
- if(res.some(x=>x.includes('DECLARA ANCORAGEM')))res=res.filter(x=>!x.includes('PENDENTE'));return{hash,res:[...new Set(res)]};
+ let inicial=b.slice(p,p+tam);p+=tam;
+ function no(){let filhos=[];
+  while(1){let t=b[p++],mais=(t===255);if(mais)t=b[p++];
+   if(t===0){let tag=hex(b.slice(p,p+8));p+=8;filhos.push({att:tag,pay:vb()})}
+   else{let arg=(t===240||t===241)?vb():null;filhos.push({op:t,arg,filhos:no()})}
+   if(!mais)break}
+  return filhos}
+ let arvore=no(),atts=[];
+ async function avaliar(msg,filhos){
+  for(let f of filhos){
+   if(f.att){atts.push({tag:f.att,pay:f.pay,msg});continue}
+   let m;
+   if(f.op===8)m=new Uint8Array(await crypto.subtle.digest('SHA-256',msg));
+   else if(f.op===240){m=new Uint8Array(msg.length+f.arg.length);m.set(msg);m.set(f.arg,msg.length)}
+   else if(f.op===241){m=new Uint8Array(msg.length+f.arg.length);m.set(f.arg);m.set(msg,f.arg.length)}
+   else continue;
+   await avaliar(m,f.filhos)}}
+ await avaliar(inicial,arvore);
+ const rev=h=>h.match(/../g).reverse().join('');
+ let res=[],btc=[];
+ for(let a of atts){
+  if(a.tag==='0588960d73d71901'){let q=0,v=0,s=0;while(1){let x=a.pay[q++];v|=(x&127)<<s;if(!(x&128))break;s+=7}btc.push({bloco:v,raiz:rev(hex(a.msg))})}
+  else if(a.tag==='83dfe30d2ef90c8e')res.push('⏳ PENDENTE - aguardando ancoragem no Bitcoin')}
+ btc.sort((x,y)=>x.bloco-y.bloco);
+ for(let a of btc){
+  try{
+   let h=await(await fetch('https://mempool.space/api/block-height/'+a.bloco)).text();
+   let blk=await(await fetch('https://mempool.space/api/block/'+h.trim())).json();
+   res.push(blk.merkle_root===a.raiz
+    ?'✅ CONFIRMADO NO BITCOIN - bloco '+a.bloco+' (trilha Merkle reverificada, raiz confere)'
+    :'❌ DIVERGE DO BITCOIN - bloco '+a.bloco+' (raiz calculada não bate com a minerada)');
+  }catch(e){res.push('📄 PROVA DECLARA ANCORAGEM NO BITCOIN - bloco '+a.bloco+' (sem rede para reverificar a raiz)')}}
+ if(btc.length)res=res.filter(x=>!x.includes('PENDENTE'));
+ return{hash:hex(inicial),res:[...new Set(res)]};
 }
 function texto(){
  let t='XA TRUST - CERTIDÃO DE VERIFICAÇÃO\n';
@@ -57,7 +83,7 @@ function mostrar(msg){
 }
 $('f').addEventListener('change',async e=>{
  let f=e.target.files[0];if(!f)return;
- let buf=await f.arrayBuffer();let o=lerOTS(buf);
+ let buf=await f.arrayBuffer();let o=await lerOTS(buf);
  if(o){if(ots&&ots.nome===f.name)return mostrar('Esse .ots você já entregou. Falta o documento.');
   ots={nome:f.name,hash:o.hash,res:o.res};mostrar('✅ Prova .ots recebida. Agora escolha o documento.')}
  else{if(doc&&doc.nome===f.name)return mostrar('Esse documento você já entregou. Falta a prova .ots.');
