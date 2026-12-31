@@ -1,1 +1,1 @@
-self.addEventListener('fetch',e=>{e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request)))})
+self.addEventListener('install',e=>{e.waitUntil(caches.open('xa1').then(c=>c.addAll(['verificar.html','manifest.json','icone.png','icone192.png'])))});self.addEventListener('fetch',e=>{e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request)))})
