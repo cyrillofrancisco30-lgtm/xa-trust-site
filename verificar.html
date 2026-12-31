@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>XA TRUST Verificar</title><style>body{background:#0b1220;color:#e5edf7;font-family:sans-serif;padding:24px}h1{color:#f5c542}input,button{width:100%;padding:16px;margin:12px 0;font-size:17px;border-radius:12px}button{background:#f5c542;border:0;font-weight:bold}code{word-break:break-all;color:#9fd3ff}</style></head><body>
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>XA TRUST Verificar</title><style>body{background:#0b1220;color:#e5edf7;font-family:sans-serif;padding:24px}h1{color:#f5c542}input,button{width:100%;padding:16px;margin:12px 0;font-size:17px;border-radius:12px}button{background:#f5c542;border:0;font-weight:bold}code{word-break:break-all;color:#9fd3ff}#r{display:none;background:#fff;color:#000;border-radius:16px;padding:22px;font-size:18px;line-height:1.5}code{color:#000}</style></head><body>
 <h1>Verificar documento</h1>
 <p>Escolha o arquivo. O cálculo é feito neste aparelho, nada é enviado.</p>
 <input type="file" id="f">
@@ -13,9 +13,9 @@ async function verificar(){
  const dig=await crypto.subtle.digest('SHA-256',buf);
  const hex=[...new Uint8Array(dig)].map(b=>b.toString(16).padStart(2,'0')).join('');
  const esp=document.getElementById('esperado').value.trim().toLowerCase();
- window._hash=hex;window._nome=arq.name;let msg='Arquivo: '+arq.name+'<br><br>SHA-256:<br><code>'+hex+'</code>';
+ window._hash=hex;window._nome=arq.name;let msg='<b style="font-size:24px">RECIBO DE VERIFICAÇÃO</b><br><br>Arquivo: '+arq.name+'<br><br>SHA-256:<br><code>'+hex+'</code>';
  if(esp) msg+='<br><br>'+(esp===hex?'✅ HASH CONFERE':'❌ HASH NÃO CONFERE');
- document.getElementById('r').innerHTML=msg;
+ msg+='<br><br>Data: '+new Date().toLocaleString('pt-BR');let r=document.getElementById('r');r.style.display='block';r.innerHTML=msg;
 }
 </script><button onclick="navigator.clipboard.writeText(window._hash||'').then(()=>alert('Hash copiado'))">Copiar hash</button>
 <button onclick="baixar()">Baixar certidão</button>
