@@ -1,0 +1,36 @@
+PACOTE DE VERIFICAÇÃO - XA-TRUST
+Cartório Flores Nunes - São Joaquim / SC
+Francisco Fernando Lopes Cyrillo - 16/12/2026
+
+Verificação ancorada no Bitcoin, sem servidor.
+O cálculo é feito no seu aparelho e a prova
+continua valendo mesmo sem este site.
+
+COMO VERIFICAR EM 3 PASSOS, SEM PRECISAR DE MIM:
+
+1. Abra o verificador oficial:
+   https://cyrillofrancisco30-lgtm.github.io/xa-trust-site/verificar.html?v=11
+   Ou abra o arquivo verificar.html desta pasta.
+
+2. Escolha um arquivo desta pasta (ex: E14.json).
+   O SHA-256 é calculado no seu aparelho.
+   O documento não é enviado para lugar nenhum.
+
+3. Confira a ancoragem no Bitcoin:
+   ots info E14.json.ots
+   Tem que aparecer: BitcoinBlockHeaderAttestation
+   e o número do bloco. Depois confira esse bloco
+   em mempool.space, busca pública e independente.
+
+PROVAS NESTE PACOTE:
+- Relatório Piloto - Bloco 978947
+  TX 86cd16c8ef5d956cb4dc579574a108402a23e60b76537e13dcec57c6d53c1c1e
+- Certidão Teste - Bloco 979007
+- E14 Assinatura - Bloco 980360
+- Lote 3 RTD - Bloco 980375
+
+REGRA DE OURO:
+IDENTIDADE != INTEGRIDADE != VERDADE SEMÂNTICA
+O Bitcoin prova que existia naquela hora e nunca mudou.
+O Bitcoin NÃO prova quem assinou, nem se é verdade.
+Isso é o cartório que prova.
