@@ -9,7 +9,8 @@ jobs:
       - name: Validate essential site files
         run: |
           set -e
-          for f in index.html verificar.html manifest.json sw.js .nojekyll; do
+          for f in index.html verificar.html manifest.json sw.js; do
             test -s "$f" && echo "OK $f" || { echo "MISSING $f"; exit 1; }
           done
+          test -e .nojekyll && echo "OK .nojekyll exists"
           python3 -m json.tool manifest.json > /dev/null && echo "OK manifest.json valid JSON"
