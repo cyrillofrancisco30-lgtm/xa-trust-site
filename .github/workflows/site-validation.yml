@@ -1,0 +1,16 @@
+name: Site validation
+on: [push, pull_request]
+permissions: {contents: read}
+jobs:
+  site-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate essential site files
+        run: |
+          set -e
+          for f in index.html verificar.html manifest.json sw.js; do
+            test -s "$f" && echo "OK $f" || { echo "MISSING $f"; exit 1; }
+          done
+          test -e .nojekyll && echo "OK .nojekyll exists"
+          python3 -m json.tool manifest.json > /dev/null && echo "OK manifest.json valid JSON"
