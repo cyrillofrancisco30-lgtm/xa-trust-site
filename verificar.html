@@ -1,10 +1,10 @@
-<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>XA TRUST Verificar</title><style>body{background:#0b1220;color:#e5edf7;font-family:sans-serif;padding:24px}h1{color:#f5c542}input,button{width:100%;padding:16px;margin:12px 0;font-size:17px;border-radius:12px}button{background:#f5c542;border:0;font-weight:bold}code{word-break:break-all;color:#9fd3ff}#r{display:none;background:#fff;color:#000;border-radius:16px;padding:22px;font-size:18px;line-height:1.5}code{color:#000}</style></head><body>
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>XA TRUST Verificar</title><style>body{background:#0b1220;color:#e5edf7;font-family:sans-serif;padding:24px}h1{color:#f5c542}input,button{width:100%;padding:16px;margin:12px 0;font-size:17px;border-radius:12px}button{background:#f5c542;border:0;font-weight:bold}code{word-break:break-all;color:#9fd3ff}#r{display:block;background:#fff;color:#000;border-radius:16px;padding:22px;font-size:18px;line-height:1.5}code{color:#000}</style></head><body>
 <h1>Verificar documento</h1>
 <p>Escolha o arquivo. O cálculo é feito neste aparelho, nada é enviado.</p>
 <input type="file" id="f">
 <input id="esperado" placeholder="Hash esperado (opcional)">
 <button onclick="verificar()">Calcular SHA-256</button>
-<p id="r"></p>
+<p id="r"><b style="font-size:24px">RECIBO DE VERIFICAÇÃO</b><br><br>Aguardando arquivo...</p>
 <script>
 let h=location.hash.replace('#','');if(h)document.getElementById('esperado').value=h;
 async function verificar(){
