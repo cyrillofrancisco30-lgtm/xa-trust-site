@@ -36,7 +36,7 @@ function lerOTS(buf){
    else if(tag==='83dfe30d2ef90c8e')res.push('⏳ PENDENTE - aguardando ancoragem no Bitcoin');
    return}
   if(t===240||t===241)vb();return arvore()}})();
- return{hash,res};
+ if(res.some(x=>x.includes('CONFIRMADO')))res=res.filter(x=>!x.includes('PENDENTE'));return{hash,res:[...new Set(res)]};
 }
 function texto(){
  let t='XA TRUST - CERTIDÃO DE VERIFICAÇÃO\n';
