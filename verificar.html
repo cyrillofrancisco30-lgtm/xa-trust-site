@@ -23,7 +23,7 @@ async function verificar(){
 <script>
 function baixar(){
  if(!window._hash){alert('Calcule o hash primeiro');return}
- const t='XA TRUST - CERTIDÃO DE VERIFICAÇÃO\nArquivo: '+window._nome+'\nSHA-256: '+window._hash+'\nData: '+new Date().toLocaleString('pt-BR')+'\nCálculo local, nenhum arquivo foi enviado.\n';
+ const t='XA TRUST - CERTIDÃO DE VERIFICAÇÃO\nArquivo: '+window._nome+'\nSHA-256: '+window._hash+'\n'+(document.getElementById('otsStatus')?.textContent||'')+'\nData: '+new Date().toLocaleString('pt-BR')+'\nCálculo local, nenhum arquivo foi enviado.\n';
  const a=document.createElement('a');
  a.href=URL.createObjectURL(new Blob([t],{type:'text/plain'}));
  a.download='certidao-xa-trust.txt';a.click();
@@ -32,7 +32,7 @@ function baixar(){
 <script>
 async function compartilhar(){
  if(!window._hash){alert('Calcule o hash primeiro');return}
- const t='XA TRUST - CERTIDÃO DE VERIFICAÇÃO\nArquivo: '+window._nome+'\nSHA-256: '+window._hash+'\nData: '+new Date().toLocaleString('pt-BR');
+ const t='XA TRUST - CERTIDÃO DE VERIFICAÇÃO\nArquivo: '+window._nome+'\nSHA-256: '+window._hash+'\n'+(document.getElementById('otsStatus')?.textContent||'')+'\nData: '+new Date().toLocaleString('pt-BR');
  if(navigator.share){await navigator.share({title:'XA TRUST',text:t})}
  else{await navigator.clipboard.writeText(t);alert('Certidão copiada')}
 }
