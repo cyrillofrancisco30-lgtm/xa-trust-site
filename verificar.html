@@ -49,8 +49,8 @@ function lerOTS(buf){
  for(let i=0;i<magic.length;i++) if(b[p++]!==magic[i]) throw 'nao e ots';
  const vu=()=>{let v=0,s=0;while(1){let x=b[p++];v|=(x&127)<<s;if(!(x&128))break;s+=7}return v};
  const vb=()=>{let n=vu(),r=b.slice(p,p+n);p+=n;return r};
- vu(); let op=b[p++]; let tam={2:20,3:20,8:32,103:32}[op]||32; p+=tam;
- let res=[];
+ vu(); let op=b[p++]; let tam={2:20,3:20,8:32,103:32}[op]||32; window.otsHash=[...b.slice(p,p+tam)].map(x=>x.toString(16).padStart(2,'0')).join('');p+=tam;
+ let res=['Hash dentro do .ots: '+window.otsHash];
  function arvore(){
   while(p<b.length){
    let t=b[p++];
