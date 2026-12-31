@@ -1,80 +1,72 @@
-<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>XA TRUST Verificar</title><style>body{background:#0b1220;color:#e5edf7;font-family:sans-serif;padding:24px}h1{color:#f5c542}input,button{width:100%;padding:16px;margin:12px 0;font-size:17px;border-radius:12px}button{background:#f5c542;border:0;font-weight:bold}code{word-break:break-all;color:#9fd3ff}#r{display:block;background:#fff;color:#000;border-radius:16px;padding:22px;font-size:18px;line-height:1.5}code{color:#000}</style><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#ffc107"></head><body>
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>XA TRUST - Verificar</title>
+<style>body{font-family:sans-serif;margin:16px;background:#fff;color:#111}
+button,input{font-size:18px;padding:12px;margin:6px 0;width:100%}
+#veredito{font-size:24px;font-weight:bold;text-align:center;padding:18px;border:3px solid #111;border-radius:12px;margin:14px 0;word-break:break-all}
+#recibo{white-space:pre-wrap;word-break:break-all;border:2px solid #111;border-radius:12px;padding:14px}
+.ok{background:#c8f7c5}.erro{background:#f7c5c5}.aguarda{background:#fff3b0}</style></head><body>
 <h1>Verificar documento</h1>
-<p>Escolha o arquivo. O cálculo é feito neste aparelho, nada é enviado.</p>
-<input type="file" id="f"><label>Arquivo .ots:</label><input type="file" id="ots">
-<input id="esperado" placeholder="Hash esperado (opcional)">
-<button onclick="verificar()">Calcular SHA-256</button>
-<p id="r"><b style="font-size:24px">RECIBO DE VERIFICAÇÃO</b><br><br>Aguardando arquivo...</p>
+<p>Um arquivo por vez. O cálculo é feito neste aparelho, nada é enviado.</p>
+<div id="passos">1) Documento: aguardando<br>2) Prova .ots: aguardando</div>
+<input type="file" id="f">
+<label>Hash esperado (opcional)</label>
+<input type="text" id="esperado" placeholder="cole o SHA-256 esperado">
+<div id="veredito" class="aguarda">Aguardando arquivos...</div>
+<h2>RECIBO DE VERIFICAÇÃO</h2><div id="recibo">Aguardando arquivo...</div>
+<button id="copiar">Copiar hash</button>
+<button id="baixar">Baixar certidão</button>
+<button id="compartilhar">Compartilhar certidão</button>
 <script>
-let h=location.hash.replace('#','');if(h)document.getElementById('esperado').value=h;
-async function verificar(){
- const arq=document.getElementById('f').files[0];
- if(!arq){document.getElementById('r').textContent='Escolha um arquivo primeiro.';return}
- const buf=await arq.arrayBuffer();
- const dig=await crypto.subtle.digest('SHA-256',buf);
- const hex=[...new Uint8Array(dig)].map(b=>b.toString(16).padStart(2,'0')).join('');
- const esp=document.getElementById('esperado').value.trim().toLowerCase();
- window._hash=hex;window._nome=arq.name;let msg='<b style="font-size:24px">RECIBO DE VERIFICAÇÃO</b><br><br>Arquivo: '+arq.name+'<br><br>SHA-256:<br><code>'+hex+'</code>';
- if(esp) msg+='<br><br>'+(esp===hex?'✅ HASH CONFERE':'❌ HASH NÃO CONFERE');
- msg+='<br><br>Data: '+new Date().toLocaleString('pt-BR');let r=document.getElementById('r');r.style.display='block';r.innerHTML=msg;
-}
-</script><button onclick="navigator.clipboard.writeText(window._hash||'').then(()=>alert('Hash copiado'))">Copiar hash</button>
-<button onclick="baixar()">Baixar certidão</button>
-<script>
-function baixar(){
- if(!window._hash){alert('Calcule o hash primeiro');return}
- const t='XA TRUST - CERTIDÃO DE VERIFICAÇÃO\nArquivo: '+window._nome+'\nSHA-256: '+window._hash+'\n'+(document.getElementById('otsStatus')?.textContent||'')+'\nData: '+new Date().toLocaleString('pt-BR')+'\nCálculo local, nenhum arquivo foi enviado.\n';
- const a=document.createElement('a');
- a.href=URL.createObjectURL(new Blob([t],{type:'text/plain'}));
- a.download='certidao-xa-trust.txt';a.click();
-}
-</script><button onclick="compartilhar()">Compartilhar certidão</button>
-<script>
-async function compartilhar(){
- if(!window._hash){alert('Calcule o hash primeiro');return}
- const t='XA TRUST - CERTIDÃO DE VERIFICAÇÃO\nArquivo: '+window._nome+'\nSHA-256: '+window._hash+'\n'+(document.getElementById('otsStatus')?.textContent||'')+'\nData: '+new Date().toLocaleString('pt-BR');
- if(navigator.share){await navigator.share({title:'XA TRUST',text:t})}
- else{await navigator.clipboard.writeText(t);alert('Certidão copiada')}
-}
-</script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script>
-<script>
-(function(){
-let d=document.createElement('div');
-d.id='otsStatus';d.style.cssText='margin:16px;padding:14px;border:2px solid #111;border-radius:12px;font-weight:bold;word-break:break-all';
-d.textContent='⛓️ Ancoragem Bitcoin: selecione o arquivo .ots para verificar';
-document.body.appendChild(d);
+let doc=null,ots=null;
+const $=id=>document.getElementById(id);
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
 function lerOTS(buf){
  let b=new Uint8Array(buf),p=0;
  const magic=[0,79,112,101,110,84,105,109,101,115,116,97,109,112,115,0,0,80,114,111,111,102,0,191,137,226,232,132,232,146,148];
- for(let i=0;i<magic.length;i++) if(b[p++]!==magic[i]) throw 'nao e ots';
+ for(let i=0;i<magic.length;i++)if(b[p++]!==magic[i])return null;
  const vu=()=>{let v=0,s=0;while(1){let x=b[p++];v|=(x&127)<<s;if(!(x&128))break;s+=7}return v};
  const vb=()=>{let n=vu(),r=b.slice(p,p+n);p+=n;return r};
- vu(); let op=b[p++]; let tam={2:20,3:20,8:32,103:32}[op]||32; window.otsHash=[...b.slice(p,p+tam)].map(x=>x.toString(16).padStart(2,'0')).join('');p+=tam;
- let res=['Hash dentro do .ots: '+window.otsHash];
- function arvore(){
-  while(p<b.length){
-   let t=b[p++];
-   if(t===255){arvore();continue}
-   if(t===0){
-    let tag=[...b.slice(p,p+8)].map(x=>x.toString(16).padStart(2,'0')).join('');p+=8;
-    let pay=vb();
-    if(tag==='0588960d73d71901'){let q=0,v=0,s=0;while(1){let x=pay[q++];v|=(x&127)<<s;if(!(x&128))break;s+=7}res.push('✅ CONFIRMADO NO BITCOIN - bloco '+v)}
-    else if(tag==='83dfe30d2ef90c8e')res.push('⏳ PENDENTE - aguardando ancoragem no Bitcoin ('+new TextDecoder().decode(pay.slice(1))+')');
-    else res.push('ℹ️ Atestado: '+tag);
-    return;
-   }
-   if(t===240||t===241)vb();
-   return arvore();
-  }
- }
- arvore();return res.some(x=>x.includes('CONFIRMADO'))?res.filter(x=>!x.includes('PENDENTE')):res;
+ vu();let op=b[p++];let tam={2:20,3:20,8:32,103:32}[op]||32;
+ let hash=hex(b.slice(p,p+tam));p+=tam;let res=[];
+ (function arvore(){while(p<b.length){let t=b[p++];
+  if(t===255){arvore();continue}
+  if(t===0){let tag=hex(b.slice(p,p+8));p+=8;let pay=vb();
+   if(tag==='0588960d73d71901'){let q=0,v=0,s=0;while(1){let x=pay[q++];v|=(x&127)<<s;if(!(x&128))break;s+=7}res.push('✅ CONFIRMADO NO BITCOIN - bloco '+v)}
+   else if(tag==='83dfe30d2ef90c8e')res.push('⏳ PENDENTE - aguardando ancoragem no Bitcoin');
+   return}
+  if(t===240||t===241)vb();return arvore()}})();
+ if(res.some(x=>x.includes('CONFIRMADO')))res=res.filter(x=>!x.includes('PENDENTE'));return{hash,res:[...new Set(res)]};
 }
-document.addEventListener('change',async e=>{
- if(e.target.id!=='ots')return;let f=e.target.files&&e.target.files[0];
- if(!f)return;
- try{let r=lerOTS(await f.arrayBuffer());d.innerHTML='⛓️ Ancoragem Bitcoin:<br>'+(r.join('<br>')||'sem atestado encontrado')}
- catch(x){d.textContent='❌ Não consegui ler este .ots: '+x}
-},true);
-})();
-</script>
-</body></html>
+function texto(){
+ let t='XA TRUST - CERTIDÃO DE VERIFICAÇÃO\n';
+ if(doc)t+='Arquivo: '+doc.nome+'\nSHA-256: '+doc.hash+'\n';
+ let e=$('esperado').value.trim().toLowerCase();
+ if(doc&&e)t+=(e===doc.hash?'✅ HASH ESPERADO CONFERE\n':'❌ HASH ESPERADO NÃO CONFERE\n');
+ if(ots)t+='⛓️ Ancoragem Bitcoin:\nHash dentro do .ots: '+ots.hash+'\n'+ots.res.join('\n')+'\n';
+ if(doc&&ots)t+=(doc.hash===ots.hash?'✅ PROVA CONFERE: documento e .ots são o mesmo hash\n':'❌ NÃO CONFERE: hash do documento difere do .ots\n');
+ t+='Data: '+new Date().toLocaleString('pt-BR');
+ return t;
+}
+function mostrar(msg){
+ $('passos').innerHTML='1) Documento: '+(doc?'✅ '+doc.nome:'aguardando')+'<br>2) Prova .ots: '+(ots?'✅ '+ots.nome:'aguardando');
+ let v=$('veredito');
+ if(doc&&ots){let ok=doc.hash===ots.hash;v.className=ok?'ok':'erro';v.textContent=ok?'✅ PROVA CONFERE':'❌ NÃO CONFERE'}
+ else{v.className='aguarda';v.textContent=msg||'Aguardando arquivos...'}
+ $('recibo').textContent=(doc||ots)?texto():'Aguardando arquivo...';
+}
+$('f').addEventListener('change',async e=>{
+ let f=e.target.files[0];if(!f)return;
+ let buf=await f.arrayBuffer();let o=lerOTS(buf);
+ if(o){if(ots&&ots.nome===f.name)return mostrar('Esse .ots você já entregou. Falta o documento.');
+  ots={nome:f.name,hash:o.hash,res:o.res};mostrar('✅ Prova .ots recebida. Agora escolha o documento.')}
+ else{if(doc&&doc.nome===f.name)return mostrar('Esse documento você já entregou. Falta a prova .ots.');
+  doc={nome:f.name,hash:hex(await crypto.subtle.digest('SHA-256',buf))};mostrar('✅ Documento recebido. Agora escolha a prova .ots.')}
+ e.target.value='';
+});
+$('esperado').addEventListener('input',()=>mostrar());
+$('copiar').onclick=()=>doc&&navigator.clipboard.writeText(doc.hash);
+$('baixar').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([texto()],{type:'text/plain'}));a.download='certidao-xa-trust.txt';a.click()};
+$('compartilhar').onclick=()=>navigator.share?navigator.share({text:texto()}):navigator.clipboard.writeText(texto());
+if(location.hash.length>10)$('esperado').value=location.hash.slice(1);
+</script></body></html>
