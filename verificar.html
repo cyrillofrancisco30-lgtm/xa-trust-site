@@ -6,6 +6,7 @@
 <button onclick="verificar()">Calcular SHA-256</button>
 <p id="r"></p>
 <script>
+let h=location.hash.replace('#','');if(h)document.getElementById('esperado').value=h;
 async function verificar(){
  const arq=document.getElementById('f').files[0];
  if(!arq){document.getElementById('r').textContent='Escolha um arquivo primeiro.';return}
