@@ -17,7 +17,7 @@ button,input{font-size:18px;padding:12px;margin:6px 0;width:100%}
 <button id="copiar">Copiar hash</button>
 <button id="baixar">Baixar certidão</button>
 <button id="compartilhar">Compartilhar certidão</button>
-<p><small>Versão v6</small></p><script>
+<p><small>Versão v7</small></p><script>
 let doc=null,ots=null;
 const $=id=>document.getElementById(id);
 const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
@@ -32,11 +32,11 @@ function lerOTS(buf){
  (function arvore(){while(p<b.length){let t=b[p++];
   if(t===255){arvore();continue}
   if(t===0){let tag=hex(b.slice(p,p+8));p+=8;let pay=vb();
-   if(tag==='0588960d73d71901'){let q=0,v=0,s=0;while(1){let x=pay[q++];v|=(x&127)<<s;if(!(x&128))break;s+=7}res.push('✅ CONFIRMADO NO BITCOIN - bloco '+v)}
+   if(tag==='0588960d73d71901'){let q=0,v=0,s=0;while(1){let x=pay[q++];v|=(x&127)<<s;if(!(x&128))break;s+=7}res.push('📄 PROVA DECLARA ANCORAGEM NO BITCOIN - bloco '+v+' (trilha Merkle não reverificada nesta página)')}
    else if(tag==='83dfe30d2ef90c8e')res.push('⏳ PENDENTE - aguardando ancoragem no Bitcoin');
    return}
   if(t===240||t===241)vb();return arvore()}})();
- if(res.some(x=>x.includes('CONFIRMADO')))res=res.filter(x=>!x.includes('PENDENTE'));return{hash,res:[...new Set(res)]};
+ if(res.some(x=>x.includes('DECLARA ANCORAGEM')))res=res.filter(x=>!x.includes('PENDENTE'));return{hash,res:[...new Set(res)]};
 }
 function texto(){
  let t='XA TRUST - CERTIDÃO DE VERIFICAÇÃO\n';
@@ -67,7 +67,7 @@ $('f').addEventListener('change',async e=>{
 $('esperado').addEventListener('input',()=>mostrar());
 $('copiar').onclick=()=>doc&&navigator.clipboard.writeText(doc.hash);
 function completa(){if(doc&&ots)return true;alert(!doc?'Falta entregar o documento.':'Falta entregar a prova .ots.');return false}
-$('baixar').onclick=()=>{if(!completa())return;()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([texto()],{type:'text/plain'}));a.download='certidao-xa-trust.txt';a.click()}};
+$('baixar').onclick=()=>{if(!completa())return;let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([texto()],{type:'text/plain'}));a.download='certidao-xa-trust.txt';a.click()};
 $('compartilhar').onclick=()=>{if(!completa())return;navigator.share?navigator.share({text:texto()}):navigator.clipboard.writeText(texto())};
 if(location.hash.length>10)$('esperado').value=location.hash.slice(1);
 </script></body></html>
