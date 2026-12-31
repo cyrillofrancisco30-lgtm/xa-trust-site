@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>XA TRUST Verificar</title><style>body{background:#0b1220;color:#e5edf7;font-family:sans-serif;padding:24px}h1{color:#f5c542}input,button{width:100%;padding:16px;margin:12px 0;font-size:17px;border-radius:12px}button{background:#f5c542;border:0;font-weight:bold}code{word-break:break-all;color:#9fd3ff}#r{display:block;background:#fff;color:#000;border-radius:16px;padding:22px;font-size:18px;line-height:1.5}code{color:#000}</style></head><body>
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>XA TRUST Verificar</title><style>body{background:#0b1220;color:#e5edf7;font-family:sans-serif;padding:24px}h1{color:#f5c542}input,button{width:100%;padding:16px;margin:12px 0;font-size:17px;border-radius:12px}button{background:#f5c542;border:0;font-weight:bold}code{word-break:break-all;color:#9fd3ff}#r{display:block;background:#fff;color:#000;border-radius:16px;padding:22px;font-size:18px;line-height:1.5}code{color:#000}</style><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#ffc107"></head><body>
 <h1>Verificar documento</h1>
 <p>Escolha o arquivo. O cálculo é feito neste aparelho, nada é enviado.</p>
 <input type="file" id="f">
@@ -36,4 +36,4 @@ async function compartilhar(){
  if(navigator.share){await navigator.share({title:'XA TRUST',text:t})}
  else{await navigator.clipboard.writeText(t);alert('Certidão copiada')}
 }
-</script></body></html>
+</script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script></body></html>
