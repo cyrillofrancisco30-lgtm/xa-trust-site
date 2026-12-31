@@ -67,7 +67,7 @@ $('f').addEventListener('change',async e=>{
 $('esperado').addEventListener('input',()=>mostrar());
 $('copiar').onclick=()=>doc&&navigator.clipboard.writeText(doc.hash);
 function completa(){if(doc&&ots)return true;alert(!doc?'Falta entregar o documento.':'Falta entregar a prova .ots.');return false}
-$('baixar').onclick=()=>{if(!completa())return;()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([texto()],{type:'text/plain'}));a.download='certidao-xa-trust.txt';a.click()};
+$('baixar').onclick=()=>{if(!completa())return;()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([texto()],{type:'text/plain'}));a.download='certidao-xa-trust.txt';a.click()}};
 $('compartilhar').onclick=()=>{if(!completa())return;navigator.share?navigator.share({text:texto()}):navigator.clipboard.writeText(texto())};
 if(location.hash.length>10)$('esperado').value=location.hash.slice(1);
 </script></body></html>
